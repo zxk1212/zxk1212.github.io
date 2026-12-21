@@ -35,7 +35,7 @@
             min-height: 100vh;
             padding: 40px 16px 80px;
             position: relative;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         body::before,
@@ -63,9 +63,8 @@
         }
 
         .toc {
-            position: fixed;
+            position: sticky;
             z-index: 5;
-            left: max(18px, calc(50% - 660px));
             top: 40px;
             width: 192px;
             padding: 12px;
@@ -92,11 +91,18 @@
         .toc button { display: none; background: transparent; border: 0; cursor: pointer; }
         .toc-label { padding: 8px 12px 12px; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
         header[id], section[id] { scroll-margin-top: 24px; }
-        @media (min-width: 1001px) {
-            body { padding-left: max(234px, calc(50% - 440px)); }
-            .frame { margin-left: 0; }
+        .page-layout {
+            display: grid;
+            grid-template-columns: 192px minmax(0, 1fr);
+            gap: 28px;
+            align-items: start;
+            max-width: 1320px;
+            margin: 0 auto;
         }
+        .page-layout > .frame { width: 100%; min-width: 0; }
         @media (max-width: 1000px) {
+            .page-layout { display: block; }
+            .toc { position: fixed; }
             body { padding-top: 74px; }
             .toc { left: 16px; top: 12px; width: auto; padding: 4px; background: rgba(255,255,255,.92); }
             .toc button { display: block; }
@@ -441,6 +447,7 @@
     </style>
 </head>
 <body>
+    <div class="page-layout">
     <nav class="toc" aria-label="Page contents">
         <button type="button" aria-controls="toc-links" aria-expanded="false">☰ Contents</button>
         <div id="toc-links">
@@ -642,6 +649,8 @@
         <footer>
             © 2026 Yifeng Yang · Last updated December 2026
         </footer>
+    </div>
+
     </div>
 
     <script>
