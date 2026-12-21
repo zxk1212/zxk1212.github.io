@@ -27,6 +27,8 @@
             box-sizing: border-box;
         }
 
+        html { overflow-x: hidden; }
+
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             line-height: 1.7;
@@ -38,8 +40,15 @@
             overflow-x: clip;
         }
 
-        body::before,
-        body::after {
+        .ambient {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .ambient::before,
+        .ambient::after {
             content: "";
             position: absolute;
             width: 60vw;
@@ -50,13 +59,13 @@
             z-index: 0;
         }
 
-        body::before {
+        .ambient::before {
             top: -20vw;
             left: -10vw;
             background: rgba(255, 255, 255, 0.55);
         }
 
-        body::after {
+        .ambient::after {
             bottom: -10vw;
             right: -15vw;
             background: rgba(255, 182, 193, 0.45);
@@ -96,10 +105,10 @@
             grid-template-columns: 192px minmax(0, 1fr);
             gap: 28px;
             align-items: start;
-            max-width: 1320px;
+            max-width: 1440px;
             margin: 0 auto;
         }
-        .page-layout > .frame { width: 100%; min-width: 0; }
+        .page-layout > .frame { width: 100%; min-width: 0; max-width: none; }
         @media (max-width: 1000px) {
             .page-layout { display: block; }
             .toc { position: fixed; }
@@ -447,6 +456,7 @@
     </style>
 </head>
 <body>
+    <div class="ambient" aria-hidden="true"></div>
     <div class="page-layout">
     <nav class="toc" aria-label="Page contents">
         <button type="button" aria-controls="toc-links" aria-expanded="false">☰ Contents</button>
