@@ -62,6 +62,49 @@
             background: rgba(255, 182, 193, 0.45);
         }
 
+        .toc {
+            position: fixed;
+            z-index: 5;
+            left: max(18px, calc(50% - 660px));
+            top: 40px;
+            width: 192px;
+            padding: 12px;
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            background: rgba(255,255,255,.64);
+            backdrop-filter: blur(22px);
+            box-shadow: 0 8px 28px rgba(84,99,179,.14);
+            max-height: calc(100dvh - 60px);
+            overflow: auto;
+        }
+        .toc a, .toc button {
+            display: block;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-weight: 500; line-height: 1.5;
+            font-family: inherit;
+            font-size: 14px;
+            text-decoration: none;
+            color: var(--text-medium);
+        }
+        .toc a:hover { background: rgba(255,255,255,.65); }
+        .toc a[aria-current] { background: white; color: #484098; font-weight: 600; }
+        .toc button { display: none; background: transparent; border: 0; cursor: pointer; }
+        .toc-label { padding: 8px 12px 12px; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+        header[id], section[id] { scroll-margin-top: 24px; }
+        @media (min-width: 1001px) {
+            body { padding-left: max(234px, calc(50% - 440px)); }
+            .frame { margin-left: 0; }
+        }
+        @media (max-width: 1000px) {
+            body { padding-top: 74px; }
+            .toc { left: 16px; top: 12px; width: auto; padding: 4px; background: rgba(255,255,255,.92); }
+            .toc button { display: block; }
+            .toc-label, .toc button[aria-expanded="false"] + div { display: none; }
+            header[id], section[id] { scroll-margin-top: 74px; }
+        }
+        @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
         .frame {
             max-width: 1100px;
             margin: 0 auto;
@@ -398,8 +441,20 @@
     </style>
 </head>
 <body>
+    <nav class="toc" aria-label="Page contents">
+        <button type="button" aria-controls="toc-links" aria-expanded="false">☰ Contents</button>
+        <div id="toc-links">
+            <div class="toc-label">ON THIS PAGE</div>
+            <a href="#home">Home</a>
+            <a href="#about-me">About Me</a>
+            <a href="#education">Education</a>
+            <a href="#research-interests">Research Interests</a>
+            <a href="#publications">Publications</a>
+            <a href="#services">Services</a>
+        </div>
+    </nav>
     <div class="frame">
-        <header class="glass">
+        <header id="home" class="glass">
             <div class="hero">
                 <div class="portrait">
                     <img src="./9501343dd43a64379e9d5773fdcb4357.JPG" alt="Yifeng Yang">
@@ -456,14 +511,14 @@
             </div>
         </header>
 
-        <section class="glass about">
+        <section id="about-me" class="glass about">
             <h2>About Me</h2>
             <p>I am a Ph.D. student in Computer Science at Shanghai Jiao Tong University. My research focuses on multimodal understanding and the design of agent harnesses.</p>
             <p>Before joining SJTU, I completed my B.E. in Artificial Intelligence at Tianjin University.</p>
             <p>I have a passion for history, especially the Western Han dynasty in China. I also enjoy hiking and mountain climbing.</p>
         </section>
 
-        <section class="glass">
+        <section id="education" class="glass">
             <h2>Education</h2>
             <article class="edu-card">
                 <div class="edu-head">
@@ -491,7 +546,7 @@
             </article>
         </section>
 
-        <section class="glass">
+        <section id="research-interests" class="glass">
             <h2>Research Interests</h2>
             <div class="tags">
                 <span class="tag-pill">Multimodal Understanding</span>
@@ -499,7 +554,7 @@
             </div>
         </section>
 
-        <section class="glass">
+        <section id="publications" class="glass">
             <h2>Publications</h2>
             <p style="margin-bottom:18px; color: rgba(26, 29, 43, 0.55); font-style: italic;">* denotes equal contribution; † corresponding author</p>
 
@@ -573,7 +628,7 @@
             </article>
         </section>
 
-        <section class="glass">
+        <section id="services" class="glass">
             <h2>Services</h2>
             <p class="hero-meta" style="margin-bottom:8px;">Conference Reviewer</p>
             <p>ICML 2026, CVPR 2026, NeurIPS 2026, ICLR 2027</p>
@@ -590,6 +645,34 @@
     </div>
 
     <script>
+        (() => {
+            const nav = document.querySelector('.toc');
+            const toggle = nav.querySelector('button');
+            const links = [...nav.querySelectorAll('a')];
+            const sections = links.map(link => document.querySelector(link.hash));
+            const close = () => toggle.setAttribute('aria-expanded', 'false');
+            toggle.onclick = () => toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
+            document.addEventListener('click', event => {
+                if (!nav.contains(event.target) || event.target.closest('a')) close();
+            });
+            nav.addEventListener('keydown', event => {
+                if (event.key === 'Escape') { close(); toggle.focus(); }
+            });
+            function highlight() {
+                let current = 0;
+                sections.forEach((section, i) => {
+                    if (section.getBoundingClientRect().top <= 90) current = i;
+                });
+                if (sections.at(-1).getBoundingClientRect().bottom <= innerHeight + 2) current = links.length - 1;
+                links.forEach((link, i) => {
+                    if (i === current) link.setAttribute('aria-current', 'location');
+                    else link.removeAttribute('aria-current');
+                });
+            }
+            window.addEventListener('scroll', highlight, { passive: true });
+            window.addEventListener('resize', highlight);
+            highlight();
+        })();
         // 点击 tooltip 复制邮箱，支持 navigator.clipboard 和降级方案
         document.addEventListener('DOMContentLoaded', function () {
             var tooltip = document.querySelector('.email-tooltip');
